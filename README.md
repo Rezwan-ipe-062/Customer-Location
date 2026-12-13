@@ -233,9 +233,30 @@ assets/js/core.js           pure helpers, unit tested
 assets/js/app.js            UI, geolocation, queue, transport
 apps-script/Code.gs         Google Sheets receiver (deploy as Web App)
 apps-script/appsscript.json Web App manifest (anyone / execute as me)
-icons/                      app icons
+icons/icon-180.png          apple-touch-icon
+icons/icon-192.png          PWA icon
+icons/icon-512.png          PWA icon
+icons/maskable-512.png      Android adaptive icon
 tests/core.test.js          node:test suite
+PUBLISH.bat                 optional Windows helper: test + commit + push
 ```
+
+Every file above must exist in the repository. If only `index.html` is uploaded,
+the page loads but nothing works — see the note in step 3.
+
+### Verifying a published site
+
+Open these four URLs on the live site; each must return the real file, not 404:
+
+```
+/assets/css/styles.css
+/assets/js/core.js
+/assets/js/app.js
+/icons/icon-192.png
+```
+
+On the page itself, the gear icon opens Settings and the form accepts input. If
+the form does nothing, an asset is missing.
 
 ## Data privacy
 
