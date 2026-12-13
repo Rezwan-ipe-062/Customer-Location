@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="bn" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>কাস্টমার লোকেশন</title>
+  <meta name="description" content="Capture customer BP ID, name and GPS location and save it to Google Sheets." />
+  <meta name="theme-color" content="#0e7a45" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0b1a13" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Customer Plotting" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#entryForm" data-i18n="skipLink">Skip to form</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+          <circle cx="12" cy="10" r="2.6" />
+        </svg>
+      </span>
+      <div class="brand-text">
+        <h1 data-i18n="appTitle">কাস্টমার লোকেশন</h1>
+        <p id="deviceLabel" class="brand-sub">—</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <span id="netPill" class="net-pill" data-state="online">
+        <span class="net-dot" aria-hidden="true"></span>
+        <span id="netText">—</span>
+      </span>
+      <button id="langBtn" type="button" class="icon-btn lang-btn" aria-label="Switch language">EN</button>
+      <button id="settingsBtn" type="button" class="icon-btn" aria-label="Settings">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3.1" />
+          <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.7 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.7a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.7a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09A1.7 1.7 0 0 0 20.96 10.1H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15Z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <form id="entryForm" class="card entry-card" novalidate autocomplete="off">
+      <div class="field">
+        <label for="bpId" data-i18n="bpLabel">বিপি আইডি</label>
+        <input
+          id="bpId"
+          name="bpId"
+          type="text"
+          inputmode="text"
+          autocapitalize="characters"
+          autocorrect="off"
+          spellcheck="false"
+          maxlength="32"
+          enterkeyhint="next"
+          placeholder="যেমন BP-10245"
+          data-i18n-ph="bpPh"
+          aria-describedby="bpIdError"
+          required
+        />
+        <p class="field-error" id="bpIdError" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="custName" data-i18n="nameLabel">কাস্টমারের নাম</label>
+        <input
+          id="custName"
+          name="custName"
+          type="text"
+          autocapitalize="words"
+          autocorrect="off"
+          spellcheck="false"
+          maxlength="60"
+          enterkeyhint="done"
+          placeholder="দোকান বা কাস্টমারের নাম"
+          data-i18n-ph="namePh"
+          aria-describedby="custNameError"
+          required
+        />
+        <p class="field-error" id="custNameError" hidden></p>
+      </div>
+
+      <div id="dupWarn" class="notice notice-warn" role="status" hidden></div>
+
+      <div id="gpsPanel" class="gps" data-band="idle">
+        <span class="gps-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="2.4" />
+          </svg>
+        </span>
+        <span class="gps-text">
+          <strong id="gpsTitle" data-i18n="gpsIdle">ঠিক আছে চাপলে লোকেশন নেওয়া হবে</strong>
+          <span id="gpsDetail" class="gps-detail"></span>
+        </span>
+        <span id="gpsBadge" class="badge" hidden></span>
+      </div>
+
+      <div class="submit-wrap">
+        <button type="submit" id="submitBtn" class="btn btn-primary btn-lg">
+          <span class="spinner" hidden aria-hidden="true"></span>
+          <span id="submitLabel" data-i18n="okBtn">ঠিক আছে — লোকেশন সেভ করুন</span>
+        </button>
+      </div>
+      <p id="formMsg" class="form-msg" role="status" aria-live="polite"></p>
+    </form>
+
+    <section class="card list-card" aria-labelledby="entriesTitle">
+      <div class="card-head">
+        <h2 id="entriesTitle" data-i18n="entriesTitle">আজকের এন্ট্রি</h2>
+        <span id="todayCount" class="pill">0</span>
+      </div>
+
+      <ul id="entries" class="entries"></ul>
+      <p id="emptyState" class="empty" data-i18n="empty">এখনো কোনো এন্ট্রি নেই। উপরে প্রথম কাস্টমার যোগ করুন।</p>
+
+      <div class="list-foot">
+        <span id="queueState" class="queue-state">—</span>
+        <button id="syncBtn" type="button" class="btn btn-ghost btn-sm" data-i18n="syncNow">সিংক করুন</button>
+      </div>
+    </section>
+
+    <p class="foot-note" id="footNote" data-i18n="footNote"></p>
+  </main>
+
+  <!-- Settings ------------------------------------------------------------->
+  <dialog id="settingsDialog" class="sheet" aria-labelledby="settingsTitle">
+    <div class="sheet-head">
+      <h2 id="settingsTitle" data-i18n="settingsTitle">সেটিংস</h2>
+      <button type="button" class="icon-btn" id="settingsClose" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="sheet-body">
+      <div class="field">
+        <label for="endpointInput" data-i18n="endpointLabel">গুগল শিট এন্ডপয়েন্ট</label>
+        <input id="endpointInput" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false"
+               placeholder="https://script.google.com/macros/s/…/exec" />
+        <p class="hint" data-i18n="endpointHint">Apps Script ওয়েব অ্যাপের /exec লিংক এখানে পেস্ট করুন</p>
+        <p id="endpointState" class="hint hint-status" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="field">
+        <label for="deviceNameInput" data-i18n="deviceNameLabel">ডিভাইসের নাম (ঐচ্ছিক)</label>
+        <input id="deviceNameInput" type="text" maxlength="40" autocapitalize="words"
+               placeholder="যেমন ভ্যান-২ / রাকিব" data-i18n-ph="deviceNamePh" />
+      </div>
+
+      <div class="sheet-actions">
+        <button type="button" id="testBtn" class="btn btn-soft" data-i18n="testBtn">কানেকশন পরীক্ষা</button>
+        <button type="button" id="saveSettingsBtn" class="btn btn-primary" data-i18n="saveBtn">সেভ</button>
+      </div>
+
+      <hr class="rule" />
+
+      <div class="sheet-actions sheet-actions-stack">
+        <button type="button" id="exportBtn" class="btn btn-soft" data-i18n="exportBtn">CSV ডাউনলোড</button>
+        <button type="button" id="clearBtn" class="btn btn-danger-ghost" data-i18n="clearBtn">ডিভাইসের ডেটা মুছুন</button>
+      </div>
+
+      <p class="build" id="buildInfo"></p>
+    </div>
+  </dialog>
+
+  <!-- Generic confirm ------------------------------------------------------>
+  <dialog id="confirmDialog" class="sheet sheet-confirm" aria-labelledby="confirmTitle">
+    <div class="sheet-body">
+      <h2 id="confirmTitle">—</h2>
+      <p id="confirmBody" class="confirm-body">—</p>
+      <div class="sheet-actions">
+        <button type="button" id="confirmCancel" class="btn btn-soft">বাতিল</button>
+        <button type="button" id="confirmOk" class="btn btn-primary">সেভ করুন</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <noscript>
+    <p class="noscript">This app needs JavaScript and GPS access. / এই অ্যাপের জন্য জাভাস্ক্রিপ্ট ও লোকেশন দরকার।</p>
+  </noscript>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/core.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    // If the scripts above 404 (e.g. only some files were uploaded), the page
+    // would otherwise look fine but do nothing. Surface the failure.
+    window.addEventListener('load', function () {
+      if (window.CPLCore) return;
+      var msg = document.getElementById('formMsg');
+      var btn = document.getElementById('submitBtn');
+      if (msg) {
+        msg.textContent = 'App failed to load: assets/js/core.js is missing. Upload the whole project folder.';
+        msg.setAttribute('data-tone', 'error');
+      }
+      if (btn) btn.disabled = true;
+    });
+  </script>
+</body>
+</html>

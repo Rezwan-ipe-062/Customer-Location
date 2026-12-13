@@ -1,0 +1,18 @@
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# local tooling
+node_modules/
+.clasp.json
+.vscode/
+.idea/
+*.log
+
+# local test harnesses (never published)
+zz-*.js
+zz-*.html
+_preview-*.html
+
+# local publish helper
+PUBLISH.bat
