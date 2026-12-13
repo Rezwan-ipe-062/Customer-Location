@@ -22,6 +22,6 @@ window.CPL_CONFIG = {
   REQUEST_TIMEOUT_MS: 20000,
 
   /* Shown in Settings -> build info. */
-  APP_VERSION: '1.0.0',
+  APP_VERSION: '1.1.0',
   BUILD: '2026-12-14'
 };

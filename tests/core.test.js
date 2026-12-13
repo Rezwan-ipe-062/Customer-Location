@@ -233,3 +233,47 @@ test('toCsv survives a device with no entries', () => {
   assert.equal(csv, Core.CSV_COLUMNS.join(','));
   assert.equal(Core.toCsv(null), Core.CSV_COLUMNS.join(','));
 });
+
+test('geoPermissionView asks for location while permission is undecided', () => {
+  const view = Core.geoPermissionView({ supported: true, permission: 'prompt' });
+  assert.equal(view.show, true);
+  assert.equal(view.tone, 'ask');
+  assert.equal(view.titleKey, 'geoAskTitle');
+  assert.equal(view.canAsk, true);
+  assert.equal(view.needsConsent, false);
+});
+
+test('geoPermissionView turns red and asks for consent once location is blocked', () => {
+  const view = Core.geoPermissionView({ supported: true, permission: 'denied' });
+  assert.equal(view.show, true);
+  assert.equal(view.tone, 'error');
+  assert.equal(view.titleKey, 'geoDeniedTitle');
+  assert.equal(view.canAsk, true);
+  assert.equal(view.needsConsent, true, 'saving without a pin must be confirmed');
+});
+
+test('geoPermissionView stays quiet when location is granted', () => {
+  const view = Core.geoPermissionView({ supported: true, permission: 'granted' });
+  assert.equal(view.show, false);
+  assert.equal(view.needsConsent, false);
+});
+
+test('geoPermissionView stays quiet when the browser has no Permissions API', () => {
+  const view = Core.geoPermissionView({ supported: true, permission: 'unknown' });
+  assert.equal(view.show, false, 'do not guess before the first positioning call');
+  assert.equal(view.needsConsent, false);
+});
+
+test('geoPermissionView explains a device that can never give a location', () => {
+  const view = Core.geoPermissionView({ supported: false, permission: 'granted' });
+  assert.equal(view.show, true);
+  assert.equal(view.tone, 'error');
+  assert.equal(view.titleKey, 'geoUnsupportedTitle');
+  assert.equal(view.canAsk, false, 'nothing to grant, so no button');
+});
+
+test('geoPermissionView treats a positioning failure as unavailable', () => {
+  const view = Core.geoPermissionView({ supported: true, permission: 'unavailable' });
+  assert.equal(view.titleKey, 'geoUnsupportedTitle');
+  assert.equal(view.needsConsent, false, "a missing GPS chip is not the operator's fault");
+});

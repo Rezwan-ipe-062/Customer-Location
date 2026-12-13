@@ -110,15 +110,19 @@ Open that link on a phone, allow location, and add one test entry. Check the she
 
 1. Type the **BP ID** (uppercase is forced), then the **customer name**.
 2. Tap **ঠিক আছে — লোকেশন সেভ করুন**.
-3. The app takes the best GPS fix it can get in ~20 s and saves the entry.
+3. The app asks for location permission the moment it opens, and remembers a recent
+   fix so saving does not wait. If permission is blocked it shows a red banner with
+   the steps to turn it back on; the banner clears itself as soon as the operator
+   allows location again.
+4. The app takes the best GPS fix it can get in ~20 s and saves the entry.
    - Accuracy ≤ 15 m shows green, ≤ 50 m amber, worse than 60 m asks for confirmation.
-   - If GPS is off or permission is blocked, you can still save the entry without
-     coordinates (it is marked "no GPS" so head office knows to revisit).
-4. Saved entries appear under **আজকের এন্ট্রি** with a status chip:
+   - If GPS is off or permission is blocked, saving asks for confirmation first,
+     then stores the entry without coordinates (the row is marked "no GPS").
+5. Saved entries appear under **আজকের এন্ট্রি** with a status chip:
    - `সেভ হয়েছে` — confirmed in the sheet (row number is stored)
    - `অপেক্ষায়` — queued on the phone, will retry automatically
    - `যায়নি` — the sheet rejected it (the reason is shown under the row)
-5. The same BP ID entered twice on the same day triggers a "already recorded today"
+6. The same BP ID entered twice on the same day triggers a "already recorded today"
    warning before it saves.
 
 Other bits:
@@ -215,11 +219,17 @@ python -m http.server 5173
 # then open http://localhost:5173/
 ```
 
-Run the unit tests for the shared logic (validation, dedupe, queue, CSV):
+Run the tests. They cover the shared logic and, separately, a dry run of the sheet
+write path (the real `Code.gs` runs against a fake spreadsheet):
 
 ```bash
-node --test tests/core.test.js
+node --test tests/core.test.js tests/sheet.test.js
 ```
+
+`tests/sheet.test.js` proves the coordinate column-by-column: it sends an entry
+through the receiver and asserts that Latitude/Longitude hold the device fix, that
+the map link is a working `HYPERLINK`, that a retried upload does not duplicate the
+row, and that a visit without GPS leaves the coordinate cells empty.
 
 ## Repository layout
 
@@ -237,7 +247,9 @@ icons/icon-180.png          apple-touch-icon
 icons/icon-192.png          PWA icon
 icons/icon-512.png          PWA icon
 icons/maskable-512.png      Android adaptive icon
-tests/core.test.js          node:test suite
+tests/core.test.js          unit tests for the shared logic
+tests/sheet.test.js         dry run of the receiver against a fake sheet
+tests/harness/apps-script.js runs Code.gs in a sandbox with mocked SpreadsheetApp
 PUBLISH.bat                 optional Windows helper: test + commit + push
 ```
 

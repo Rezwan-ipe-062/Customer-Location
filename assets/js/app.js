@@ -45,6 +45,21 @@
       gpsDenied: 'লোকেশন অনুমতি দেওয়া হয়নি',
       gpsUnavailable: 'এই ডিভাইসে লোকেশন পাওয়া যাচ্ছে না',
       gpsTimeout: 'লোকেশন পেতে দেরি হচ্ছে, শেষ পাওয়া অবস্থান ব্যবহার হবে',
+      geoAskTitle: 'লোকেশনের অনুমতি দিন',
+      geoAskBody: 'প্রতিটি কাস্টমারের ম্যাপ পিন সেভ করতে লোকেশন দরকার।',
+      geoDeniedTitle: 'লোকেশন বন্ধ আছে',
+      geoDeniedBody: 'লোকেশন ছাড়াও এন্ট্রি সেভ হবে, কিন্তু ম্যাপ পিন থাকবে না।',
+      geoUnsupportedTitle: 'এই ডিভাইসে লোকেশন নেই',
+      geoUnsupportedBody: 'ব্রাউজার লোকেশন দিতে পারছে না। এন্ট্রি শুধু নাম ও বিপি আইডি দিয়ে সেভ হবে।',
+      geoAllow: 'লোকেশন চালু করুন',
+      geoHow: 'কীভাবে?',
+      geoHelpAndroid: 'Chrome → উপরে ডান দিকের ⋮ → সেটিংস → সাইট সেটিংস → এই সাইট → লোকেশন → অনুমতি দিন। ফোনের লোকেশন (GPS) বন্ধ থাকলে সেটিও চালু করুন।',
+      geoHelpIos: 'সেটিংস → Privacy ও Security → Location Services চালু করুন → Safari → এই সাইটে "Ask" বা "Allow" দিন।',
+      geoEnabledToast: 'লোকেশন চালু হয়েছে।',
+      noGpsSaveTitle: 'লোকেশন ছাড়া সেভ করবেন?',
+      noGpsSaveBody: '{bp} এর জন্য ম্যাপ পিন থাকবে না। আগে লোকেশন চালু করতে চাইলে বাতিল চাপুন।',
+      saveWithoutGps: 'GPS ছাড়া সেভ করুন',
+      turnOnFirst: 'আগে চালু করব',
       entriesTitle: 'আজকের এন্ট্রি',
       empty: 'এখনো কোনো এন্ট্রি নেই। উপরে প্রথম কাস্টমার যোগ করুন।',
       syncNow: 'সিংক করুন',
@@ -131,6 +146,21 @@
       gpsDenied: 'Location permission was denied',
       gpsUnavailable: 'This device cannot provide a location',
       gpsTimeout: 'Location is slow, the last fix will be used',
+      geoAskTitle: 'Allow location access',
+      geoAskBody: 'Location is needed to save a map pin for every customer.',
+      geoDeniedTitle: 'Location is off',
+      geoDeniedBody: 'Entries still save without it, but they will have no map pin.',
+      geoUnsupportedTitle: 'This device has no location',
+      geoUnsupportedBody: 'The browser cannot provide a location. Entries will save with only the BP ID and name.',
+      geoAllow: 'Turn on location',
+      geoHow: 'How?',
+      geoHelpAndroid: 'Chrome → ⋮ menu → Settings → Site settings → this site → Location → Allow. Also make sure the phone’s own GPS is on.',
+      geoHelpIos: 'Settings → Privacy & Security → Location Services → on → Safari → allow for this site.',
+      geoEnabledToast: 'Location is on.',
+      noGpsSaveTitle: 'Save without location?',
+      noGpsSaveBody: '{bp} will be saved with no map pin. Tap cancel to turn location on first.',
+      saveWithoutGps: 'Save without GPS',
+      turnOnFirst: 'Turn it on first',
       entriesTitle: "Today's entries",
       empty: 'No entries yet. Add your first customer above.',
       syncNow: 'Sync now',
@@ -213,6 +243,8 @@
   var syncTimer = null;
   var toastTimer = null;
   var gpsState = { status: 'idle', fix: null, note: '' };
+  var geoState = { supported: true, permission: 'unknown' };
+  var prewarm = { fix: null, at: 0 };
 
   function newId() {
     try {
@@ -323,6 +355,12 @@
     gpsTitle: $('gpsTitle'),
     gpsDetail: $('gpsDetail'),
     gpsBadge: $('gpsBadge'),
+    geoBanner: $('geoBanner'),
+    geoBannerTitle: $('geoBannerTitle'),
+    geoBannerBody: $('geoBannerBody'),
+    geoHelp: $('geoHelp'),
+    geoAllowBtn: $('geoAllowBtn'),
+    geoHowBtn: $('geoHowBtn'),
     entries: $('entries'),
     emptyState: $('emptyState'),
     todayCount: $('todayCount'),
@@ -492,6 +530,7 @@
     renderDevice();
     renderNet();
     renderGps();
+    renderGeoBanner();
   }
 
   /* --------------------------------------------------------------- render */
@@ -534,6 +573,10 @@
       band = 'failed';
       title = t('gpsFailed');
       detail = gpsState.note ? t(gpsState.note) : '';
+    } else if (geoState.permission === 'denied' || geoState.permission === 'unavailable') {
+      band = 'failed';
+      title = t('gpsFailed');
+      detail = t(geoState.permission === 'denied' ? 'gpsDenied' : 'gpsUnavailable');
     }
 
     el.gpsPanel.setAttribute('data-band', band);
@@ -683,6 +726,136 @@
 
   /* ------------------------------------------------------------------ GPS */
 
+  /* ------------------------------------------------------ GPS permission */
+
+  var PREWARM_MS = 120000;
+
+  function geoSupported() {
+    return !!(navigator.geolocation && typeof navigator.geolocation.getCurrentPosition === 'function');
+  }
+
+  function permissionQuery() {
+    if (!navigator.permissions || typeof navigator.permissions.query !== 'function') return null;
+    try {
+      return navigator.permissions.query({ name: 'geolocation' });
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function isIos() {
+    return /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+  }
+
+  function setGeoPermission(permission) {
+    geoState.permission = permission || 'unknown';
+    renderGeoBanner();
+    renderGps();
+  }
+
+  function renderGeoBanner() {
+    if (!el.geoBanner) return;
+    var view = Core.geoPermissionView({
+      supported: geoState.supported,
+      permission: geoState.permission
+    });
+
+    el.geoBanner.hidden = !view.show;
+    if (!view.show) return;
+
+    el.geoBanner.setAttribute('data-tone', view.tone);
+    if (el.geoBannerTitle) el.geoBannerTitle.textContent = t(view.titleKey);
+    if (el.geoBannerBody) el.geoBannerBody.textContent = t(view.bodyKey);
+    if (el.geoAllowBtn) el.geoAllowBtn.hidden = !view.canAsk;
+    if (el.geoHelp) el.geoHelp.textContent = t(isIos() ? 'geoHelpIos' : 'geoHelpAndroid');
+  }
+
+  /** Reacts the moment the operator allows location in browser settings. */
+  function watchGeoPermission() {
+    var query = permissionQuery();
+    if (!query || typeof query.then !== 'function') return;
+    query.then(function (status) {
+      status.onchange = function () {
+        setGeoPermission(status.state);
+        if (status.state === 'granted') {
+          toast(t('geoEnabledToast'), 'ok');
+          prewarmFix();
+        }
+      };
+    }).catch(function () {
+      /* older browsers: no change events */
+    });
+  }
+
+  /** Asks for permission and resolves with the first usable fix. */
+  function askGeoPermission() {
+    if (!geoSupported()) {
+      geoState.supported = false;
+      setGeoPermission('unavailable');
+      return Promise.resolve(false);
+    }
+
+    return new Promise(function (resolve) {
+      navigator.geolocation.getCurrentPosition(function (position) {
+        var fix = Core.geoFixFromPosition(position);
+        if (fix) {
+          prewarm = { fix: fix, at: Date.now() };
+          if (gpsState.status !== 'locating') {
+            gpsState = { status: 'ready', fix: fix, note: '' };
+          }
+        }
+        geoState.supported = true;
+        setGeoPermission('granted');
+        resolve(true);
+      }, function (error) {
+        var code = error && error.code;
+        setGeoPermission(code === 1 ? 'denied' : 'unavailable');
+        resolve(false);
+      }, { enableHighAccuracy: true, timeout: CFG.GEO_TIMEOUT_MS, maximumAge: 60000 });
+    });
+  }
+
+  /** Keeps a recent fix ready so saving does not have to wait for the GPS. */
+  function prewarmFix() {
+    if (!geoSupported()) return;
+    navigator.geolocation.getCurrentPosition(function (position) {
+      var fix = Core.geoFixFromPosition(position);
+      if (!fix) return;
+      prewarm = { fix: fix, at: Date.now() };
+      if (gpsState.status === 'idle') {
+        gpsState = { status: 'ready', fix: fix, note: '' };
+        renderGps();
+      }
+    }, function () {
+      /* the save path will report the real error */
+    }, { enableHighAccuracy: true, timeout: CFG.GEO_TIMEOUT_MS, maximumAge: 60000 });
+  }
+
+  function initGeo() {
+    geoState.supported = geoSupported();
+    if (!geoState.supported) {
+      setGeoPermission('unavailable');
+      return;
+    }
+
+    watchGeoPermission();
+
+    var query = permissionQuery();
+    var read = query && typeof query.then === 'function'
+      ? query.then(function (status) {
+        return status && status.state ? status.state : 'unknown';
+      }).catch(function () {
+        return 'unknown';
+      })
+      : Promise.resolve('unknown');
+
+    read.then(function (permission) {
+      setGeoPermission(permission);
+      if (permission === 'granted') prewarmFix();
+      else if (permission === 'prompt') askGeoPermission();
+    });
+  }
+
   function requestFix() {
     return new Promise(function (resolve) {
       if (!navigator.geolocation) {
@@ -692,7 +865,8 @@
         return;
       }
 
-      var best = null;
+      var fresh = prewarm.fix && (Date.now() - prewarm.at) < PREWARM_MS;
+      var best = fresh ? prewarm.fix : null;
       var settled = false;
       var watchId = null;
       var timer = null;
@@ -715,6 +889,12 @@
         }
         renderGps();
         resolve(best);
+      }
+
+      if (best && best.accuracy !== null && best.accuracy <= CFG.GEO_TARGET_ACCURACY) {
+        // A recent fix from the prewarm is already good enough: no waiting.
+        finish('');
+        return;
       }
 
       timer = setTimeout(function () {
@@ -986,9 +1166,41 @@
 
     chain.then(function (proceed) {
       if (!proceed) return null;
-
       setBusy(true);
       setFormMsg('');
+      return commitEntry(check, repeats);
+    }).then(function () {
+      setBusy(false);
+    }, function (error) {
+      setBusy(false);
+      setFormMsg(t('syncFailedToast'), 'error');
+      if (window.console && window.console.warn) window.console.warn('submit failed', error);
+    });
+  }
+
+  /**
+   * Saves one visit. When the operator has blocked location, the save is
+   * confirmed first so a missing map pin is a decision, not a surprise.
+   */
+  function commitEntry(check, repeats) {
+    var consent = Core.geoPermissionView({
+      supported: geoState.supported,
+      permission: geoState.permission
+    }).needsConsent
+      ? confirmAction({
+        title: t('noGpsSaveTitle'),
+        body: t('noGpsSaveBody', { bp: check.bpId }),
+        ok: t('saveWithoutGps'),
+        cancel: t('turnOnFirst')
+      })
+      : Promise.resolve(true);
+
+    return consent.then(function (agreed) {
+      if (!agreed) {
+        setBusy(false);
+        return null;
+      }
+
       gpsState = { status: 'locating', fix: null, note: '' };
       renderGps();
 
@@ -1040,12 +1252,6 @@
         if (endpointReady) return syncNow({ force: true, verbose: false });
         return null;
       });
-    }).then(function () {
-      setBusy(false);
-    }, function (error) {
-      setBusy(false);
-      setFormMsg(t('syncFailedToast'), 'error');
-      if (window.console && window.console.warn) window.console.warn('submit failed', error);
     });
   }
 
@@ -1253,6 +1459,25 @@
     if (el.exportBtn) el.exportBtn.addEventListener('click', exportCsv);
     if (el.clearBtn) el.clearBtn.addEventListener('click', clearData);
 
+    if (el.geoAllowBtn) {
+      el.geoAllowBtn.addEventListener('click', function () {
+        askGeoPermission().then(function (granted) {
+          if (granted) {
+            toast(t('geoEnabledToast'), 'ok');
+            return;
+          }
+          if (el.geoHelp) el.geoHelp.hidden = false;
+        });
+      });
+    }
+
+    if (el.geoHowBtn) {
+      el.geoHowBtn.addEventListener('click', function () {
+        if (!el.geoHelp) return;
+        el.geoHelp.hidden = !el.geoHelp.hidden;
+      });
+    }
+
     if (el.syncBtn) {
       el.syncBtn.addEventListener('click', function () {
         if (!endpointUrl()) {
@@ -1300,6 +1525,7 @@
     renderEntries();
     bind();
     registerServiceWorker();
+    initGeo();
     setBusy(false);
     scheduleSync(1500);
   }

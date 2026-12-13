@@ -19,16 +19,16 @@ if errorlevel 1 (
   exit /b 1
 )
 
-git config user.name "rezwansyngenta" >nul
-git config user.email "rezwansyngenta@users.noreply.github.com" >nul
+git config user.name "Rezwan-ipe-062" >nul
+git config user.email "Rezwan-ipe-062@users.noreply.github.com" >nul
 
 if not exist ".git" (
   echo Initialising repository...
   git init
 )
 
-echo Running unit tests...
-node --test tests/core.test.js
+echo Running tests...
+node --test tests/core.test.js tests/sheet.test.js
 if errorlevel 1 (
   echo.
   echo Tests failed - nothing was pushed.
@@ -45,7 +45,7 @@ if errorlevel 1 echo No new changes to commit - continuing.
 
 git branch -M main
 git remote remove origin >nul 2>nul
-git remote add origin https://github.com/rezwansyngenta/Customer-Location.git
+git remote add origin https://github.com/Rezwan-ipe-062/Customer-Location.git
 
 echo Pushing to GitHub...
 git push origin main
@@ -60,6 +60,6 @@ if errorlevel 1 (
 
 echo.
 echo Done. GitHub Pages rebuilds in about a minute:
-echo https://rezwansyngenta.github.io/Customer-Location/
+echo https://rezwan-ipe-062.github.io/Customer-Location/
 echo.
 pause

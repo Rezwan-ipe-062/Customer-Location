@@ -354,6 +354,88 @@ h2 {
   font-weight: 600;
 }
 
+/* ------------------------------------------------------------ geo banner */
+
+.geo-banner {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 10px;
+  align-items: start;
+  padding: 12px 13px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--amber-200);
+  background: var(--amber-050);
+  color: var(--amber-600);
+}
+
+/* .geo-banner sets display, so [hidden] needs to win explicitly. */
+.geo-banner[hidden] {
+  display: none;
+}
+
+.geo-banner[data-tone="error"] {
+  border-color: var(--red-200);
+  background: var(--red-050);
+  color: var(--red-600);
+}
+
+.geo-banner-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.geo-banner-body {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.geo-banner-body strong {
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.geo-banner-body p {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.geo-help {
+  padding-top: 3px;
+  opacity: 0.92;
+  overflow-wrap: anywhere;
+}
+
+.geo-help[hidden] {
+  display: none;
+}
+
+.geo-banner-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+.geo-banner-actions .link-btn {
+  color: inherit;
+  text-decoration: underline;
+}
+
+@media (prefers-color-scheme: dark) {
+  .geo-banner-icon {
+    background: rgba(0, 0, 0, 0.28);
+  }
+}
+
 /* --------------------------------------------------------------------- gps */
 
 .gps {

@@ -119,6 +119,50 @@
     return 'https://maps.google.com/?q=' + Number(lat).toFixed(COORD_DP) + ',' + Number(lng).toFixed(COORD_DP);
   }
 
+  /**
+   * Decides what the location banner should say, given the browser's state.
+   * `unknown` means the Permissions API is missing (older Safari): stay quiet,
+   * the first positioning call reports the truth instead of guessing.
+   * @returns {{show:boolean, tone:string, titleKey:string, bodyKey:string, canAsk:boolean, needsConsent:boolean}}
+   */
+  function geoPermissionView(input) {
+    var src = input || {};
+    var permission = str(src.permission) || 'unknown';
+    var quiet = { show: false, tone: '', titleKey: '', bodyKey: '', canAsk: false, needsConsent: false };
+
+    if (src.supported === false || permission === 'unavailable') {
+      return {
+        show: true,
+        tone: 'error',
+        titleKey: 'geoUnsupportedTitle',
+        bodyKey: 'geoUnsupportedBody',
+        canAsk: false,
+        needsConsent: false
+      };
+    }
+    if (permission === 'denied') {
+      return {
+        show: true,
+        tone: 'error',
+        titleKey: 'geoDeniedTitle',
+        bodyKey: 'geoDeniedBody',
+        canAsk: true,
+        needsConsent: true
+      };
+    }
+    if (permission === 'prompt') {
+      return {
+        show: true,
+        tone: 'ask',
+        titleKey: 'geoAskTitle',
+        bodyKey: 'geoAskBody',
+        canAsk: true,
+        needsConsent: false
+      };
+    }
+    return quiet;
+  }
+
   /* ------------------------------------------------------------------- time */
 
   function pad2(value) {
@@ -309,6 +353,7 @@
     formatAccuracy: formatAccuracy,
     formatCoords: formatCoords,
     mapLink: mapLink,
+    geoPermissionView: geoPermissionView,
     dayKey: dayKey,
     dayKeyForOffset: dayKeyForOffset,
     countSameDay: countSameDay,

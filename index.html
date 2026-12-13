@@ -49,6 +49,24 @@
   </header>
 
   <main class="shell">
+    <div id="geoBanner" class="geo-banner" data-tone="ask" role="alert" hidden>
+      <span class="geo-banner-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="2.4" />
+          <path d="M4 20 20 4" />
+        </svg>
+      </span>
+      <div class="geo-banner-body">
+        <strong id="geoBannerTitle">—</strong>
+        <p id="geoBannerBody">—</p>
+        <p id="geoHelp" class="geo-help" hidden></p>
+      </div>
+      <div class="geo-banner-actions">
+        <button type="button" id="geoAllowBtn" class="btn btn-soft btn-sm" data-i18n="geoAllow">লোকেশন চালু করুন</button>
+        <button type="button" id="geoHowBtn" class="link-btn" data-i18n="geoHow">কীভাবে?</button>
+      </div>
+    </div>
+
     <form id="entryForm" class="card entry-card" novalidate autocomplete="off">
       <div class="field">
         <label for="bpId" data-i18n="bpLabel">বিপি আইডি</label>
