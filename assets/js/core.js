@@ -121,45 +121,72 @@
 
   /**
    * Decides what the location banner should say, given the browser's state.
+   *
+   * `permission` is the Permissions API answer; `probe` is what the last real
+   * positioning attempt returned once permission was granted, which is the only
+   * way to tell "blocked in the browser" from "the phone's own location is off".
+   * Those two need completely different instructions, so they are separate states.
+   *
    * `unknown` means the Permissions API is missing (older Safari): stay quiet,
    * the first positioning call reports the truth instead of guessing.
-   * @returns {{show:boolean, tone:string, titleKey:string, bodyKey:string, canAsk:boolean, needsConsent:boolean}}
+   *
+   * @param {{supported?:boolean, permission?:string, probe?:string}} input
+   * @returns {{show:boolean, state:string, tone:string, titleKey:string, bodyKey:string,
+   *            stepsKey:string, actionKey:string, needsConsent:boolean, autoHelp:boolean}}
    */
   function geoPermissionView(input) {
     var src = input || {};
     var permission = str(src.permission) || 'unknown';
-    var quiet = { show: false, tone: '', titleKey: '', bodyKey: '', canAsk: false, needsConsent: false };
+    var probe = str(src.probe);
+
+    function view(state, tone, titleKey, bodyKey, stepsKey, actionKey, needsConsent, autoHelp) {
+      return {
+        show: true,
+        state: state,
+        tone: tone,
+        titleKey: titleKey,
+        bodyKey: bodyKey,
+        stepsKey: stepsKey,
+        actionKey: actionKey,
+        needsConsent: !!needsConsent,
+        autoHelp: !!autoHelp
+      };
+    }
+
+    var quiet = {
+      show: false,
+      state: 'ok',
+      tone: '',
+      titleKey: '',
+      bodyKey: '',
+      stepsKey: '',
+      actionKey: '',
+      needsConsent: false,
+      autoHelp: false
+    };
 
     if (src.supported === false || permission === 'unavailable') {
-      return {
-        show: true,
-        tone: 'error',
-        titleKey: 'geoUnsupportedTitle',
-        bodyKey: 'geoUnsupportedBody',
-        canAsk: false,
-        needsConsent: false
-      };
+      return view('unsupported', 'error', 'geoUnsupportedTitle', 'geoUnsupportedBody', '', '', false, false);
     }
+
+    // Blocked in the browser: the app can never ask again on its own, so the
+    // steps have to open by themselves or the operator is stuck.
     if (permission === 'denied') {
-      return {
-        show: true,
-        tone: 'error',
-        titleKey: 'geoDeniedTitle',
-        bodyKey: 'geoDeniedBody',
-        canAsk: true,
-        needsConsent: true
-      };
+      return view('denied', 'error', 'geoDeniedTitle', 'geoDeniedBody', 'geoStepsBrowser', 'geoRecheck', true, true);
     }
+
+    if (permission === 'granted' && probe === 'off') {
+      return view('off', 'error', 'gpsOffTitle', 'gpsOffBody', 'geoStepsDevice', 'geoRetry', true, true);
+    }
+
+    if (probe === 'timeout') {
+      return view('timeout', 'ask', 'gpsSlowTitle', 'gpsSlowBody', '', 'geoRetry', false, false);
+    }
+
     if (permission === 'prompt') {
-      return {
-        show: true,
-        tone: 'ask',
-        titleKey: 'geoAskTitle',
-        bodyKey: 'geoAskBody',
-        canAsk: true,
-        needsConsent: false
-      };
+      return view('prompt', 'ask', 'geoAskTitle', 'geoAskBody', '', 'geoAllow', false, false);
     }
+
     return quiet;
   }
 
@@ -255,6 +282,37 @@
       deviceId: str(ctx.deviceId),
       deviceName: normaliseName(ctx.deviceName)
     };
+  }
+
+  /**
+   * Flattens a payload into query parameters.
+   *
+   * The deployed receiver may predate the JSON `payload` envelope and read only
+   * flat parameters, in which case a payload-only request is rejected with
+   * "BP ID is required" and the entry never leaves the phone. Sending both costs
+   * a few hundred bytes and keeps old and new deployments working.
+   */
+  function buildQuery(payload) {
+    var src = payload || {};
+    var pairs = [];
+
+    function add(key, value) {
+      if (value === null || value === undefined || value === '') return;
+      pairs.push(encodeURIComponent(key) + '=' + encodeURIComponent(String(value)));
+    }
+
+    add('action', src.action || 'append');
+    add('requestId', src.requestId);
+    add('bpId', src.bpId);
+    add('name', src.customerName);
+    add('lat', src.lat);
+    add('lng', src.lng);
+    add('accuracy', src.accuracy);
+    add('capturedAt', src.capturedAt);
+    add('deviceId', src.deviceId);
+    add('deviceName', src.deviceName);
+
+    return pairs.join('&');
   }
 
   /**
@@ -362,6 +420,7 @@
     retryDelay: retryDelay,
     isAppsScriptUrl: isAppsScriptUrl,
     buildPayload: buildPayload,
+    buildQuery: buildQuery,
     parseResponse: parseResponse,
     csvCell: csvCell,
     toCsv: toCsv

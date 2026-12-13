@@ -48,17 +48,37 @@
       geoAskTitle: 'লোকেশনের অনুমতি দিন',
       geoAskBody: 'প্রতিটি কাস্টমারের ম্যাপ পিন সেভ করতে লোকেশন দরকার।',
       geoDeniedTitle: 'লোকেশন বন্ধ আছে',
-      geoDeniedBody: 'লোকেশন ছাড়াও এন্ট্রি সেভ হবে, কিন্তু ম্যাপ পিন থাকবে না।',
+      geoDeniedBody: 'নিচের ধাপগুলো করুন — লোকেশন চালু হলে এই বার্তা নিজেই মুছে যাবে।',
       geoUnsupportedTitle: 'এই ডিভাইসে লোকেশন নেই',
       geoUnsupportedBody: 'ব্রাউজার লোকেশন দিতে পারছে না। এন্ট্রি শুধু নাম ও বিপি আইডি দিয়ে সেভ হবে।',
+      gpsOffTitle: 'ফোনের লোকেশন বন্ধ',
+      gpsOffBody: 'অনুমতি দেওয়া আছে, কিন্তু ফোনের লোকেশন সার্ভিস বন্ধ। নিচের ধাপগুলো করুন।',
+      gpsSlowTitle: 'লোকেশন পেতে দেরি হচ্ছে',
+      gpsSlowBody: 'খোলা জায়গায় গিয়ে আবার চেষ্টা করুন।',
       geoAllow: 'লোকেশন চালু করুন',
+      geoRecheck: 'চালু করেছি, আবার দেখুন',
+      geoRetry: 'আবার চেষ্টা করুন',
       geoHow: 'কীভাবে?',
-      geoHelpAndroid: 'Chrome → উপরে ডান দিকের ⋮ → সেটিংস → সাইট সেটিংস → এই সাইট → লোকেশন → অনুমতি দিন। ফোনের লোকেশন (GPS) বন্ধ থাকলে সেটিও চালু করুন।',
-      geoHelpIos: 'সেটিংস → Privacy ও Security → Location Services চালু করুন → Safari → এই সাইটে "Ask" বা "Allow" দিন।',
+      geoStepsBrowser: [
+        'উপরে ডান দিকের ⋮ বাটনে চাপ দিন',
+        'Settings → Site settings → Location চাপুন',
+        'এই সাইট (rezwan-ipe-062.github.io) খুঁজে বের করুন',
+        'Allow বেছে নিন, তারপর এই পাতায় ফিরে আসুন'
+      ],
+      geoStepsBrowserIos: [
+        'ফোনের Settings অ্যাপ খুলুন',
+        'Safari → Location বেছে নিন',
+        'Allow বেছে নিন, তারপর এই পাতায় ফিরে আসুন'
+      ],
+      geoStepsDevice: [
+        'ফোনের Settings অ্যাপ খুলুন',
+        'Location চালু করুন (সবচেয়ে সহজ: উপরে থেকে নিচে টেনে Location আইকনে চাপ দিন)',
+        'এই পাতায় ফিরে আসুন — বার্তা নিজেই মুছে যাবে'
+      ],
       geoEnabledToast: 'লোকেশন চালু হয়েছে।',
-      noGpsSaveTitle: 'লোকেশন ছাড়া সেভ করবেন?',
-      noGpsSaveBody: '{bp} এর জন্য ম্যাপ পিন থাকবে না। আগে লোকেশন চালু করতে চাইলে বাতিল চাপুন।',
-      saveWithoutGps: 'GPS ছাড়া সেভ করুন',
+      noGpsSaveTitle: 'লোকেশন এখনো বন্ধ',
+      noGpsSaveBody: 'আগে লোকেশন চালু করলে {bp} এর ম্যাপ পিন সেভ হবে। না করলে পিন ছাড়াই সেভ হবে।',
+      saveWithoutGps: 'পিন ছাড়াই সেভ করুন',
       turnOnFirst: 'আগে চালু করব',
       entriesTitle: 'আজকের এন্ট্রি',
       empty: 'এখনো কোনো এন্ট্রি নেই। উপরে প্রথম কাস্টমার যোগ করুন।',
@@ -148,18 +168,38 @@
       gpsTimeout: 'Location is slow, the last fix will be used',
       geoAskTitle: 'Allow location access',
       geoAskBody: 'Location is needed to save a map pin for every customer.',
-      geoDeniedTitle: 'Location is off',
-      geoDeniedBody: 'Entries still save without it, but they will have no map pin.',
+      geoDeniedTitle: 'Location is blocked',
+      geoDeniedBody: 'Follow the steps below — this notice clears itself once location is on.',
       geoUnsupportedTitle: 'This device has no location',
       geoUnsupportedBody: 'The browser cannot provide a location. Entries will save with only the BP ID and name.',
+      gpsOffTitle: 'Phone location is off',
+      gpsOffBody: 'Access is granted, but the phone’s location service is switched off. Follow the steps below.',
+      gpsSlowTitle: 'Location is taking too long',
+      gpsSlowBody: 'Try again from an open area with a clearer sky view.',
       geoAllow: 'Turn on location',
+      geoRecheck: 'I turned it on — check again',
+      geoRetry: 'Try again',
       geoHow: 'How?',
-      geoHelpAndroid: 'Chrome → ⋮ menu → Settings → Site settings → this site → Location → Allow. Also make sure the phone’s own GPS is on.',
-      geoHelpIos: 'Settings → Privacy & Security → Location Services → on → Safari → allow for this site.',
+      geoStepsBrowser: [
+        'Tap the ⋮ menu at the top right',
+        'Open Settings → Site settings → Location',
+        'Find this site (rezwan-ipe-062.github.io)',
+        'Choose Allow, then come back to this page'
+      ],
+      geoStepsBrowserIos: [
+        'Open the phone’s Settings app',
+        'Go to Safari → Location',
+        'Choose Allow, then come back to this page'
+      ],
+      geoStepsDevice: [
+        'Open the phone’s Settings app',
+        'Turn Location on (quickest: swipe down and tap the Location tile)',
+        'Come back to this page — the notice clears itself'
+      ],
       geoEnabledToast: 'Location is on.',
-      noGpsSaveTitle: 'Save without location?',
-      noGpsSaveBody: '{bp} will be saved with no map pin. Tap cancel to turn location on first.',
-      saveWithoutGps: 'Save without GPS',
+      noGpsSaveTitle: 'Location is still off',
+      noGpsSaveBody: 'Turn location on first and {bp} gets a map pin. Otherwise it saves without one.',
+      saveWithoutGps: 'Save without a pin',
       turnOnFirst: 'Turn it on first',
       entriesTitle: "Today's entries",
       empty: 'No entries yet. Add your first customer above.',
@@ -243,7 +283,7 @@
   var syncTimer = null;
   var toastTimer = null;
   var gpsState = { status: 'idle', fix: null, note: '' };
-  var geoState = { supported: true, permission: 'unknown' };
+  var geoState = { supported: true, permission: 'unknown', probe: '', stepsOpen: false, autoOpened: false };
   var prewarm = { fix: null, at: 0 };
 
   function newId() {
@@ -401,6 +441,15 @@
     return text.replace(/\{(\w+)\}/g, function (match, name) {
       return vars[name] !== undefined ? vars[name] : match;
     });
+  }
+
+  /** Like t(), but for the multi-line guidance lists. Never throws on a miss. */
+  function tList(key) {
+    var table = I18N[state.lang] || I18N.bn;
+    var value = table[key];
+    if (value === undefined) value = I18N.bn[key];
+    if (!value) return [];
+    return Array.isArray(value) ? value.slice() : [String(value)];
   }
 
   function endpointUrl() {
@@ -573,10 +622,18 @@
       band = 'failed';
       title = t('gpsFailed');
       detail = gpsState.note ? t(gpsState.note) : '';
-    } else if (geoState.permission === 'denied' || geoState.permission === 'unavailable') {
+    } else if (geoState.permission === 'denied') {
       band = 'failed';
       title = t('gpsFailed');
-      detail = t(geoState.permission === 'denied' ? 'gpsDenied' : 'gpsUnavailable');
+      detail = t('gpsDenied');
+    } else if (geoState.probe === 'off') {
+      band = 'failed';
+      title = t('gpsOffTitle');
+      detail = t('gpsOffBody');
+    } else if (geoState.permission === 'unavailable' || geoState.supported === false) {
+      band = 'failed';
+      title = t('gpsFailed');
+      detail = t('gpsUnavailable');
     }
 
     el.gpsPanel.setAttribute('data-band', band);
@@ -747,27 +804,111 @@
     return /iphone|ipad|ipod/i.test(navigator.userAgent || '');
   }
 
-  function setGeoPermission(permission) {
-    geoState.permission = permission || 'unknown';
+  function setGeoState(patch) {
+    if (patch.permission !== undefined) geoState.permission = patch.permission || 'unknown';
+    if (patch.probe !== undefined) geoState.probe = patch.probe || '';
+    if (patch.supported !== undefined) geoState.supported = !!patch.supported;
     renderGeoBanner();
     renderGps();
   }
 
+  function geoView() {
+    return Core.geoPermissionView({
+      supported: geoState.supported,
+      permission: geoState.permission,
+      probe: geoState.probe
+    });
+  }
+
+  /**
+   * Draws the banner and, when location is broken, opens the steps by itself —
+   * the operator should not have to discover a "How?" link while standing in
+   * a field.
+   */
   function renderGeoBanner() {
     if (!el.geoBanner) return;
-    var view = Core.geoPermissionView({
-      supported: geoState.supported,
-      permission: geoState.permission
-    });
+    var view = geoView();
+    var wasHidden = el.geoBanner.hidden;
 
     el.geoBanner.hidden = !view.show;
-    if (!view.show) return;
+    if (!view.show) {
+      geoState.autoOpened = false;
+      return;
+    }
 
     el.geoBanner.setAttribute('data-tone', view.tone);
+    el.geoBanner.setAttribute('data-state', view.state);
     if (el.geoBannerTitle) el.geoBannerTitle.textContent = t(view.titleKey);
     if (el.geoBannerBody) el.geoBannerBody.textContent = t(view.bodyKey);
-    if (el.geoAllowBtn) el.geoAllowBtn.hidden = !view.canAsk;
-    if (el.geoHelp) el.geoHelp.textContent = t(isIos() ? 'geoHelpIos' : 'geoHelpAndroid');
+
+    if (el.geoAllowBtn) {
+      el.geoAllowBtn.hidden = !view.actionKey;
+      el.geoAllowBtn.textContent = view.actionKey ? t(view.actionKey) : '';
+    }
+
+    renderGeoSteps(view);
+
+    if (el.geoHowBtn) el.geoHowBtn.hidden = !view.stepsKey;
+
+    // Bring the guidance into view the first time it appears, so a phone left
+    // scrolled to the form still sees it.
+    if (wasHidden && view.autoHelp && !geoState.autoOpened) {
+      geoState.autoOpened = true;
+      if (typeof el.geoBanner.scrollIntoView === 'function') {
+        try {
+          el.geoBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } catch (error) {
+          el.geoBanner.scrollIntoView(false);
+        }
+      }
+    }
+  }
+
+  /** Builds the numbered steps for the current platform and language. */
+  function renderGeoSteps(view) {
+    if (!el.geoHelp) return;
+
+    var key = view.stepsKey;
+    if (!key) {
+      el.geoHelp.hidden = true;
+      el.geoHelp.textContent = '';
+      return;
+    }
+
+    var steps = tList(key);
+    if (!steps.length) {
+      // iOS and Android take different routes to the same switch.
+      if (key === 'geoStepsBrowser' && isIos()) steps = tList('geoStepsBrowserIos');
+    }
+    if (!steps.length) {
+      el.geoHelp.hidden = true;
+      return;
+    }
+
+    el.geoHelp.textContent = '';
+    steps.forEach(function (text) {
+      var li = document.createElement('li');
+      li.textContent = text;
+      el.geoHelp.appendChild(li);
+    });
+    el.geoHelp.hidden = !view.autoHelp && !geoState.stepsOpen;
+  }
+
+  function toggleGeoSteps() {
+    if (!el.geoHelp) return;
+    geoState.stepsOpen = el.geoHelp.hidden;
+    el.geoHelp.hidden = !geoState.stepsOpen;
+  }
+
+  /** Async, cached uptime-style check kept out of the permission pipeline. */
+  function currentPermission() {
+    var query = permissionQuery();
+    if (!query || typeof query.then !== 'function') return Promise.resolve('unknown');
+    return query.then(function (status) {
+      return status && status.state ? status.state : 'unknown';
+    }).catch(function () {
+      return 'unknown';
+    });
   }
 
   /** Reacts the moment the operator allows location in browser settings. */
@@ -776,7 +917,7 @@
     if (!query || typeof query.then !== 'function') return;
     query.then(function (status) {
       status.onchange = function () {
-        setGeoPermission(status.state);
+        setGeoState({ permission: status.state, probe: '' });
         if (status.state === 'granted') {
           toast(t('geoEnabledToast'), 'ok');
           prewarmFix();
@@ -787,11 +928,17 @@
     });
   }
 
-  /** Asks for permission and resolves with the first usable fix. */
+  /**
+   * Asks for permission and resolves with the first usable fix.
+   *
+   * Error codes matter: 1 means the browser blocked us (nothing to do but send
+   * them to settings), while 2/3 mean permission is fine and the phone's own
+   * location service is the problem. They get different instructions, so they
+   * must not be collapsed into one state.
+   */
   function askGeoPermission() {
     if (!geoSupported()) {
-      geoState.supported = false;
-      setGeoPermission('unavailable');
+      setGeoState({ supported: false, permission: 'unavailable' });
       return Promise.resolve(false);
     }
 
@@ -804,12 +951,13 @@
             gpsState = { status: 'ready', fix: fix, note: '' };
           }
         }
-        geoState.supported = true;
-        setGeoPermission('granted');
+        setGeoState({ supported: true, permission: 'granted', probe: '' });
         resolve(true);
       }, function (error) {
         var code = error && error.code;
-        setGeoPermission(code === 1 ? 'denied' : 'unavailable');
+        if (code === 1) setGeoState({ permission: 'denied', probe: '' });
+        else if (code === 2) setGeoState({ permission: 'granted', probe: 'off' });
+        else setGeoState({ permission: geoState.permission, probe: 'timeout' });
         resolve(false);
       }, { enableHighAccuracy: true, timeout: CFG.GEO_TIMEOUT_MS, maximumAge: 60000 });
     });
@@ -822,37 +970,100 @@
       var fix = Core.geoFixFromPosition(position);
       if (!fix) return;
       prewarm = { fix: fix, at: Date.now() };
+      if (geoState.probe) setGeoState({ probe: '' });
       if (gpsState.status === 'idle') {
         gpsState = { status: 'ready', fix: fix, note: '' };
         renderGps();
       }
-    }, function () {
-      /* the save path will report the real error */
+    }, function (error) {
+      // A save will report the real error; here we only need to notice that the
+      // phone's location service is switched off so the banner can say so.
+      if (error && error.code === 2) setGeoState({ permission: 'granted', probe: 'off' });
     }, { enableHighAccuracy: true, timeout: CFG.GEO_TIMEOUT_MS, maximumAge: 60000 });
+  }
+
+  /**
+   * Runs whenever the app regains focus: the operator has normally just been in
+   * the phone's or the browser's settings, so this is the moment to notice that
+   * location works again and clear the banner without them doing anything.
+   */
+  function recheckGeo(options) {
+    if (!geoSupported()) return Promise.resolve(false);
+    var quiet = options && options.quiet;
+
+    return currentPermission().then(function (permission) {
+      if (permission === 'denied') {
+        setGeoState({ permission: 'denied', probe: '' });
+        return false;
+      }
+
+      setGeoState({ permission: permission === 'unknown' ? geoState.permission : permission });
+
+      return new Promise(function (resolve) {
+        navigator.geolocation.getCurrentPosition(function (position) {
+          var fix = Core.geoFixFromPosition(position);
+          if (fix) {
+            prewarm = { fix: fix, at: Date.now() };
+            if (gpsState.status === 'idle') gpsState = { status: 'ready', fix: fix, note: '' };
+          }
+          var wasBroken = geoState.probe === 'off' || geoState.permission === 'denied';
+          setGeoState({ supported: true, permission: 'granted', probe: '' });
+          if (wasBroken && !quiet) toast(t('geoEnabledToast'), 'ok');
+          resolve(true);
+        }, function (error) {
+          var code = error && error.code;
+          if (code === 1) setGeoState({ permission: 'denied', probe: '' });
+          else setGeoState({ permission: 'granted', probe: 'off' });
+          resolve(false);
+        }, { enableHighAccuracy: true, timeout: Math.min(CFG.GEO_TIMEOUT_MS, 8000), maximumAge: 0 });
+      });
+    });
+  }
+
+  /** The banner's primary button, routed by the state it is showing. */
+  function onGeoAction() {
+    var view = geoView();
+
+    if (view.state === 'prompt') {
+      askGeoPermission().then(function (granted) {
+        if (granted) toast(t('geoEnabledToast'), 'ok');
+        else if (el.geoHelp) {
+          geoState.stepsOpen = true;
+          el.geoHelp.hidden = false;
+        }
+      });
+      return;
+    }
+
+    // Blocked or device-off: try once, then make sure the steps are visible.
+    recheckGeo().then(function (ok) {
+      if (ok) return;
+      geoState.stepsOpen = true;
+      if (el.geoHelp) el.geoHelp.hidden = false;
+    });
   }
 
   function initGeo() {
     geoState.supported = geoSupported();
     if (!geoState.supported) {
-      setGeoPermission('unavailable');
+      setGeoState({ permission: 'unavailable' });
       return;
     }
 
     watchGeoPermission();
 
-    var query = permissionQuery();
-    var read = query && typeof query.then === 'function'
-      ? query.then(function (status) {
-        return status && status.state ? status.state : 'unknown';
-      }).catch(function () {
-        return 'unknown';
-      })
-      : Promise.resolve('unknown');
-
-    read.then(function (permission) {
-      setGeoPermission(permission);
+    currentPermission().then(function (permission) {
+      setGeoState({ permission: permission });
       if (permission === 'granted') prewarmFix();
       else if (permission === 'prompt') askGeoPermission();
+    });
+
+    // Coming back from settings is the single most likely recovery moment.
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') recheckGeo({ quiet: true });
+    });
+    window.addEventListener('focus', function () {
+      recheckGeo({ quiet: true });
     });
   }
 
@@ -914,7 +1125,9 @@
           if (best && best.accuracy !== null && best.accuracy <= CFG.GEO_TARGET_ACCURACY) finish('');
         }, function (error) {
           var code = error && error.code;
-          var note = code === 1 ? 'gpsDenied' : code === 2 ? 'gpsUnavailable' : 'gpsTimeout';
+          if (code === 1) setGeoState({ permission: 'denied', probe: '' });
+          else if (code === 2) setGeoState({ permission: 'granted', probe: 'off' });
+          var note = code === 1 ? 'gpsDenied' : code === 2 ? 'gpsOffTitle' : 'gpsTimeout';
           finish(note);
         }, {
           enableHighAccuracy: true,
@@ -969,7 +1182,7 @@
       var joiner = endpoint.indexOf('?') === -1 ? '?' : '&';
       script.src = endpoint + joiner +
         'callback=' + callbackName +
-        '&action=append' +
+        '&' + Core.buildQuery(payload) +
         '&payload=' + encodeURIComponent(JSON.stringify(payload));
 
       (document.head || document.documentElement).appendChild(script);
@@ -1179,14 +1392,12 @@
   }
 
   /**
-   * Saves one visit. When the operator has blocked location, the save is
-   * confirmed first so a missing map pin is a decision, not a surprise.
+   * Saves one visit. When location is blocked or the phone's service is off,
+   * the save is confirmed first so a missing map pin is a decision, not a
+   * surprise — and cancelling takes them straight to the steps.
    */
   function commitEntry(check, repeats) {
-    var consent = Core.geoPermissionView({
-      supported: geoState.supported,
-      permission: geoState.permission
-    }).needsConsent
+    var consent = geoView().needsConsent
       ? confirmAction({
         title: t('noGpsSaveTitle'),
         body: t('noGpsSaveBody', { bp: check.bpId }),
@@ -1198,6 +1409,17 @@
     return consent.then(function (agreed) {
       if (!agreed) {
         setBusy(false);
+        // They chose to fix it: put the instructions in front of them.
+        if (el.geoBanner && !el.geoBanner.hidden) {
+          geoState.stepsOpen = true;
+          if (el.geoHelp) el.geoHelp.hidden = false;
+          try {
+            el.geoBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          } catch (error) {
+            /* very old browsers */
+          }
+        }
+        renderQueue();
         return null;
       }
 
@@ -1460,22 +1682,11 @@
     if (el.clearBtn) el.clearBtn.addEventListener('click', clearData);
 
     if (el.geoAllowBtn) {
-      el.geoAllowBtn.addEventListener('click', function () {
-        askGeoPermission().then(function (granted) {
-          if (granted) {
-            toast(t('geoEnabledToast'), 'ok');
-            return;
-          }
-          if (el.geoHelp) el.geoHelp.hidden = false;
-        });
-      });
+      el.geoAllowBtn.addEventListener('click', onGeoAction);
     }
 
     if (el.geoHowBtn) {
-      el.geoHowBtn.addEventListener('click', function () {
-        if (!el.geoHelp) return;
-        el.geoHelp.hidden = !el.geoHelp.hidden;
-      });
+      el.geoHowBtn.addEventListener('click', toggleGeoSteps);
     }
 
     if (el.syncBtn) {

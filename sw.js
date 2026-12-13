@@ -3,7 +3,7 @@
  * Bump CACHE_VERSION whenever index.html / css / js changes, otherwise phones
  * keep serving the old shell from cache.
  */
-var CACHE_VERSION = 'cp-shell-v5';
+var CACHE_VERSION = 'cp-shell-v6';
 var SHELL = [
   './',
   './index.html',

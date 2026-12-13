@@ -407,14 +407,30 @@ h2 {
   line-height: 1.45;
 }
 
-.geo-help {
-  padding-top: 3px;
-  opacity: 0.92;
+.geo-steps {
+  margin: 4px 0 0;
+  padding-left: 1.15em;
+  display: grid;
+  gap: 4px;
+  font-size: 0.78rem;
+  line-height: 1.45;
   overflow-wrap: anywhere;
 }
 
-.geo-help[hidden] {
+.geo-steps li::marker {
+  font-weight: 700;
+}
+
+.geo-steps[hidden] {
   display: none;
+}
+
+/* When location is broken the steps are the whole point: make them readable. */
+.geo-banner[data-tone="error"] .geo-steps {
+  padding: 8px 10px 8px 1.9em;
+  border-radius: var(--radius-sm, 8px);
+  background: rgba(255, 255, 255, 0.6);
+  font-size: 0.79rem;
 }
 
 .geo-banner-actions {
@@ -425,6 +441,14 @@ h2 {
   padding-top: 6px;
 }
 
+.geo-banner[data-tone="error"] .geo-banner-actions .btn {
+  flex: 1 1 auto;
+  background: var(--red-600);
+  border-color: var(--red-600);
+  color: #fff;
+  font-weight: 600;
+}
+
 .geo-banner-actions .link-btn {
   color: inherit;
   text-decoration: underline;
@@ -433,6 +457,10 @@ h2 {
 @media (prefers-color-scheme: dark) {
   .geo-banner-icon {
     background: rgba(0, 0, 0, 0.28);
+  }
+
+  .geo-banner[data-tone="error"] .geo-steps {
+    background: rgba(0, 0, 0, 0.22);
   }
 }
 

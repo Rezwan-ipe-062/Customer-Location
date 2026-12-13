@@ -6,7 +6,7 @@
  * phones that never set one pick this value up automatically.
  */
 window.CPL_CONFIG = {
-  ENDPOINT: '',
+  ENDPOINT: 'https://script.google.com/macros/s/AKfycbzHTKTnjxg0xUuErVPTiooNTTKLAG9zB9W0yQKzjsUv7UJYnVCZcUa5oIFEyeDnR8c0/exec',
 
   /* Transport: 'auto' (JSONP, then no-cors POST), 'jsonp' or 'post'. */
   TRANSPORT: 'auto',
@@ -22,6 +22,6 @@ window.CPL_CONFIG = {
   REQUEST_TIMEOUT_MS: 20000,
 
   /* Shown in Settings -> build info. */
-  APP_VERSION: '1.1.0',
+  APP_VERSION: '1.2.0',
   BUILD: '2026-12-14'
 };

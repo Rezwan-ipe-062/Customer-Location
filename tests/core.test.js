@@ -237,24 +237,47 @@ test('toCsv survives a device with no entries', () => {
 test('geoPermissionView asks for location while permission is undecided', () => {
   const view = Core.geoPermissionView({ supported: true, permission: 'prompt' });
   assert.equal(view.show, true);
+  assert.equal(view.state, 'prompt');
   assert.equal(view.tone, 'ask');
   assert.equal(view.titleKey, 'geoAskTitle');
-  assert.equal(view.canAsk, true);
+  assert.equal(view.actionKey, 'geoAllow');
   assert.equal(view.needsConsent, false);
+  assert.equal(view.autoHelp, false, 'nothing to explain before the prompt is answered');
 });
 
-test('geoPermissionView turns red and asks for consent once location is blocked', () => {
+test('geoPermissionView turns red and opens the steps once location is blocked', () => {
   const view = Core.geoPermissionView({ supported: true, permission: 'denied' });
   assert.equal(view.show, true);
+  assert.equal(view.state, 'denied');
   assert.equal(view.tone, 'error');
   assert.equal(view.titleKey, 'geoDeniedTitle');
-  assert.equal(view.canAsk, true);
+  assert.equal(view.stepsKey, 'geoStepsBrowser');
+  assert.equal(view.autoHelp, true, 'the operator must not have to find a "How?" link');
   assert.equal(view.needsConsent, true, 'saving without a pin must be confirmed');
+});
+
+test('geoPermissionView separates "phone location off" from "browser blocked"', () => {
+  const view = Core.geoPermissionView({ supported: true, permission: 'granted', probe: 'off' });
+  assert.equal(view.show, true);
+  assert.equal(view.state, 'off');
+  assert.equal(view.titleKey, 'gpsOffTitle');
+  assert.equal(view.stepsKey, 'geoStepsDevice', 'the fix is in the phone settings, not Chrome');
+  assert.equal(view.autoHelp, true);
+  assert.equal(view.needsConsent, true);
+});
+
+test('geoPermissionView offers a retry, not a dead end, when a fix is slow', () => {
+  const view = Core.geoPermissionView({ supported: true, permission: 'granted', probe: 'timeout' });
+  assert.equal(view.state, 'timeout');
+  assert.equal(view.actionKey, 'geoRetry');
+  assert.equal(view.stepsKey, '');
+  assert.equal(view.needsConsent, false, 'a slow sky is not the same as a missing pin');
 });
 
 test('geoPermissionView stays quiet when location is granted', () => {
   const view = Core.geoPermissionView({ supported: true, permission: 'granted' });
   assert.equal(view.show, false);
+  assert.equal(view.state, 'ok');
   assert.equal(view.needsConsent, false);
 });
 
@@ -269,11 +292,48 @@ test('geoPermissionView explains a device that can never give a location', () =>
   assert.equal(view.show, true);
   assert.equal(view.tone, 'error');
   assert.equal(view.titleKey, 'geoUnsupportedTitle');
-  assert.equal(view.canAsk, false, 'nothing to grant, so no button');
+  assert.equal(view.actionKey, '', 'nothing to grant, so no button');
+  assert.equal(view.autoHelp, false, 'no steps can fix a missing GPS chip');
 });
 
 test('geoPermissionView treats a positioning failure as unavailable', () => {
   const view = Core.geoPermissionView({ supported: true, permission: 'unavailable' });
   assert.equal(view.titleKey, 'geoUnsupportedTitle');
   assert.equal(view.needsConsent, false, "a missing GPS chip is not the operator's fault");
+});
+
+test('buildQuery flattens a payload so an older receiver still understands it', () => {
+  const payload = Core.buildPayload(
+    {
+      id: 'REQ-9',
+      bpId: 'bp-10245',
+      name: 'Rahim Store',
+      lat: 23.8103321,
+      lng: 90.4125181,
+      accuracy: 9.4,
+      capturedAt: '2026-12-14T08:15:00.000Z'
+    },
+    { deviceId: 'cp1', deviceName: 'Van-2' }
+  );
+
+  const query = Core.buildQuery(payload);
+  const params = new URLSearchParams(query);
+
+  assert.equal(params.get('action'), 'append');
+  assert.equal(params.get('bpId'), 'BP-10245');
+  assert.equal(params.get('name'), 'Rahim Store', 'the flat name param the old script reads');
+  assert.equal(params.get('lat'), '23.810332');
+  assert.equal(params.get('lng'), '90.412518');
+  assert.equal(params.get('accuracy'), '9');
+  assert.equal(params.get('requestId'), 'REQ-9');
+  assert.equal(params.get('deviceId'), 'cp1');
+});
+
+test('buildQuery keeps a coordinate of 0 and drops only what is truly empty', () => {
+  const query = Core.buildQuery({ action: 'append', bpId: 'BP-1', lat: 0, lng: 0, accuracy: null });
+  const params = new URLSearchParams(query);
+
+  assert.equal(params.get('lat'), '0', 'the equator is not a missing value');
+  assert.equal(params.get('lng'), '0');
+  assert.equal(params.has('accuracy'), false);
 });
