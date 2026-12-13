@@ -1,0 +1,8 @@
+# Keep the published files byte-identical everywhere.
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
+
+# Windows helpers need CRLF.
+*.bat text eol=crlf

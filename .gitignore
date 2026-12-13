@@ -13,6 +13,3 @@ node_modules/
 zz-*.js
 zz-*.html
 _preview-*.html
-
-# local publish helper
-PUBLISH.bat

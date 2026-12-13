@@ -7,6 +7,7 @@
   <meta name="description" content="Capture customer BP ID, name and GPS location and save it to Google Sheets." />
   <meta name="theme-color" content="#0e7a45" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0b1a13" media="(prefers-color-scheme: dark)" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Customer Plotting" />
   <meta name="format-detection" content="telephone=no" />
@@ -178,8 +179,8 @@
       <h2 id="confirmTitle">—</h2>
       <p id="confirmBody" class="confirm-body">—</p>
       <div class="sheet-actions">
-        <button type="button" id="confirmCancel" class="btn btn-soft">বাতিল</button>
-        <button type="button" id="confirmOk" class="btn btn-primary">সেভ করুন</button>
+        <button type="button" id="confirmCancel" class="btn btn-soft" data-i18n="cancelBtn">বাতিল</button>
+        <button type="button" id="confirmOk" class="btn btn-primary" data-i18n="confirmSaveBtn">সেভ করুন</button>
       </div>
     </div>
   </dialog>

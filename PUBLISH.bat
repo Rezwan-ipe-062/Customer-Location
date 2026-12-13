@@ -27,6 +27,15 @@ if not exist ".git" (
   git init
 )
 
+echo Running unit tests...
+node --test tests/core.test.js
+if errorlevel 1 (
+  echo.
+  echo Tests failed - nothing was pushed.
+  pause
+  exit /b 1
+)
+
 echo Staging files...
 git add -A
 
@@ -36,10 +45,10 @@ if errorlevel 1 echo No new changes to commit - continuing.
 
 git branch -M main
 git remote remove origin >nul 2>nul
-git remote add origin https://github.com/rezwansyngenta/Customer-Plotting.git
+git remote add origin https://github.com/rezwansyngenta/Customer-Location.git
 
 echo Pushing to GitHub...
-git push --force origin main
+git push origin main
 if errorlevel 1 (
   echo.
   echo Push failed. Make sure gh is logged in: run "gh auth login" once,
@@ -51,6 +60,6 @@ if errorlevel 1 (
 
 echo.
 echo Done. GitHub Pages rebuilds in about a minute:
-echo https://rezwansyngenta.github.io/Customer-Plotting/
+echo https://rezwansyngenta.github.io/Customer-Location/
 echo.
 pause
